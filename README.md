@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kumusha Drive
 
-## Getting Started
+Car rental website for Kumusha Drive in Harare, Zimbabwe. Customers can browse the fleet, request a booking, and pay with Paynow. Staff manage vehicles and bookings from a protected admin panel.
 
-First, run the development server:
+Built with Next.js, Prisma, and SQLite.
+
+## Features
+
+- Public site: home, fleet, booking, locations, services, FAQ, and rental policy
+- Daily, monthly, and long-term rental pricing
+- Booking flow with confirmation and Paynow payment
+- Admin login, vehicle CRUD, and booking status updates
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env
+npm run db:setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+After seeding, admin login is at `/admin/login`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Email: `admin@kumushadrive.co.zw`
+- Password: `KumushaAdmin2026!`
 
-## Learn More
+Change that password before deploying.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env` and fill in values:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Prisma SQLite path |
+| `ADMIN_SECRET` | JWT secret for admin sessions |
+| `APP_URL` | Public site URL (used by Paynow callbacks) |
+| `PAYNOW_INTEGRATION_ID` | Paynow integration ID |
+| `PAYNOW_INTEGRATION_KEY` | Paynow integration key |
+| `PAYNOW_MOCK` | Set to `true` to simulate payments locally |
 
-## Deploy on Vercel
+## Scripts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Next.js dev server |
+| `npm run build` | Generate Prisma client and build for production |
+| `npm run start` | Run the production server |
+| `npm run db:setup` | Push the schema and seed vehicles, locations, and admin |
+| `npm run db:seed` | Re-run the seed (clears existing bookings, vehicles, and admin) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+
+- Next.js 16 (App Router)
+- React 19
+- Prisma + SQLite
+- Tailwind CSS
+- Paynow

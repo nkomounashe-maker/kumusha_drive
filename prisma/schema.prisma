@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Vehicle {
+  id           String    @id @default(cuid())
+  name         String
+  slug         String    @unique
+  category     String
+  transmission String
+  fuel         String
+  seats        Int
+  dailyRateUsd Float
+  image        String
+  description  String
+  available    Boolean   @default(true)
+  featured     Boolean   @default(false)
+  bookings     Booking[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Location {
+  id   String @id @default(cuid())
+  name String @unique
+  city String
+}
+
+model Booking {
+  id              String   @id @default(cuid())
+  reference       String   @unique
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  rentalType      String
+  pickupLocation  String
+  dropoffLocation String
+  pickupDate      DateTime
+  pickupTime      String
+  dropoffDate     DateTime
+  customerName    String
+  email           String
+  phone           String
+  licenceNumber   String
+  notes           String    @default("")
+  totalUsd        Float
+  status          String    @default("pending")
+  paidUsd         Float     @default(0)
+  paidAt          DateTime?
+  paymentMethod   String    @default("")
+  paynowPollUrl   String    @default("")
+  paynowStatus    String    @default("")
+  handedOverAt    DateTime?
+  returnedAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  name         String
+}
