@@ -1,61 +1,44 @@
 # Kumusha Drive
 
-Car rental website for Kumusha Drive in Harare, Zimbabwe. Customers can browse the fleet, request a booking, and pay with Paynow. Staff manage vehicles and bookings from a protected admin panel.
+Zimbabwe car hire site for diaspora and corporate travellers. Next.js (App Router) + Prisma + SQLite, with Paynow for EcoCash and card payments.
 
-Built with Next.js, Prisma, and SQLite.
+Unpaid reservations do not lock a car. The first customer to pay is guaranteed. After payment, staff hand over the keys (car comes off the site) and mark it returned so it lists as available again.
 
-## Features
-
-- Public site: home, fleet, booking, locations, services, FAQ, and rental policy
-- Daily, monthly, and long-term rental pricing
-- Booking flow with confirmation and Paynow payment
-- Admin login, vehicle CRUD, and booking status updates
-
-## Getting started
+## Setup
 
 ```bash
 npm install
 cp .env.example .env
-npm run db:setup
+npx prisma db push
+npm run db:seed
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-After seeding, admin login is at `/admin/login`:
+Admin: [http://localhost:3000/admin/login](http://localhost:3000/admin/login)  
+Default seed login is `admin@kumushadrive.co.zw` / `KumushaAdmin2026!` — change it before production.
 
-- Email: `admin@kumushadrive.co.zw`
-- Password: `KumushaAdmin2026!`
-
-Change that password before deploying.
+`npm run db:seed` wipes bookings. Do not reseed a live database.
 
 ## Environment
 
-Copy `.env.example` to `.env` and fill in values:
+Copy `.env.example` to `.env` and fill in:
 
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Prisma SQLite path |
-| `ADMIN_SECRET` | JWT secret for admin sessions |
-| `APP_URL` | Public site URL (used by Paynow callbacks) |
+| `ADMIN_SECRET` | JWT secret for staff sessions |
+| `APP_URL` | Public site URL (Paynow return / result URLs) |
 | `PAYNOW_INTEGRATION_ID` | Paynow integration ID |
 | `PAYNOW_INTEGRATION_KEY` | Paynow integration key |
-| `PAYNOW_MOCK` | Set to `true` to simulate payments locally |
+| `PAYNOW_AUTH_EMAIL` | Optional. Merchant email for EcoCash while Paynow is in test mode |
+
+Never commit `.env`.
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Next.js dev server |
-| `npm run build` | Generate Prisma client and build for production |
-| `npm run start` | Run the production server |
-| `npm run db:setup` | Push the schema and seed vehicles, locations, and admin |
-| `npm run db:seed` | Re-run the seed (clears existing bookings, vehicles, and admin) |
-
-## Stack
-
-- Next.js 16 (App Router)
-- React 19
-- Prisma + SQLite
-- Tailwind CSS
-- Paynow
+- `npm run dev` — development server
+- `npm run build` — production build
+- `npx prisma db push` — apply schema without wiping data
+- `npm run db:seed` — reset fleet, locations, and admin user
