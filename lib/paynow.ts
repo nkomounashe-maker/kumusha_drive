@@ -73,8 +73,7 @@ export function paynowErrorMessage(error: unknown, fallback: string) {
 
 function hashEntries(entries: [string, string][], key: string) {
   const payload = entries.map(([, value]) => value).join("") + key;
-  const digest = typeof sha512 === "function" ? sha512(payload) : sha512.sha512(payload);
-  return digest.toUpperCase();
+  return sha512(payload).toUpperCase();
 }
 
 async function postPaynow(url: string, entries: [string, string][], key: string) {
