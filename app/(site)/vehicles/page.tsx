@@ -4,6 +4,7 @@ import { PageHero } from "@/components/PageHero";
 import { VehicleCard } from "@/components/VehicleCard";
 import { CATEGORY_LABELS } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
+import { getPage } from "@/lib/site";
 
 type Search = {
   type?: string;
@@ -31,23 +32,21 @@ export default async function VehiclesPage({
     }).filter(([, v]) => Boolean(v)) as [string, string][],
   ).toString();
 
-  const [locations, vehicles] = await Promise.all([
-    prisma.location.findMany({ orderBy: { name: "asc" } }),
+  const [page, locations, vehicles] = await Promise.all([
+    getPage("vehicles"),
+    prisma.location.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     prisma.vehicle.findMany({
       where: {
         available: true,
         ...(category ? { category } : {}),
       },
-      orderBy: { dailyRateUsd: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { dailyRateUsd: "asc" }],
     }),
   ]);
 
   return (
     <>
-      <PageHero
-        title="OUR VEHICLES"
-        subtitle="Sleek mid-SUVs and executive sedans for diaspora and corporate travel. Daily, monthly and long-term hire."
-      />
+      <PageHero title={page?.title || "OUR VEHICLES"} subtitle={page?.subtitle} />
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <BookingWidget
           locations={locations}

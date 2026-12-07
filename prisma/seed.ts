@@ -4,8 +4,13 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.ticketMessage.deleteMany();
+  await prisma.ticket.deleteMany();
   await prisma.booking.deleteMany();
+  await prisma.vehicleApplication.deleteMany();
   await prisma.vehicle.deleteMany();
+  await prisma.owner.deleteMany();
+  await prisma.customer.deleteMany();
   await prisma.location.deleteMany();
   await prisma.adminUser.deleteMany();
 
@@ -152,12 +157,53 @@ async function main() {
     ],
   });
 
-  const passwordHash = await bcrypt.hash("KumushaAdmin2026!", 10);
+  const adminHash = await bcrypt.hash("KumushaAdmin2026!", 10);
   await prisma.adminUser.create({
     data: {
       email: "admin@kumushadrive.co.zw",
-      passwordHash,
+      passwordHash: adminHash,
       name: "Kumusha Admin",
+    },
+  });
+
+  const customerHash = await bcrypt.hash("RenterDemo2026!", 10);
+  await prisma.customer.create({
+    data: {
+      email: "renter@example.com",
+      passwordHash: customerHash,
+      name: "Tariro Moyo",
+      phone: "+263 77 000 1111",
+    },
+  });
+
+  const ownerHash = await bcrypt.hash("OwnerDemo2026!", 10);
+  const owner = await prisma.owner.create({
+    data: {
+      email: "owner@example.com",
+      passwordHash: ownerHash,
+      name: "Blessing Ncube",
+      phone: "+263 71 222 3333",
+      city: "Harare",
+    },
+  });
+
+  await prisma.vehicleApplication.create({
+    data: {
+      ownerId: owner.id,
+      name: "Mazda CX-5",
+      category: "suv",
+      transmission: "Automatic",
+      fuel: "Petrol",
+      seats: 5,
+      dailyRateUsd: 65,
+      image: "/images/fleet/rav4.jpg",
+      description:
+        "Clean 2019 CX-5 kept in Borrowdale. Highway-ready for diaspora airport runs. Full service history available.",
+      plateNumber: "AEF 4521",
+      year: 2019,
+      colour: "Silver",
+      city: "Harare",
+      status: "pending",
     },
   });
 }

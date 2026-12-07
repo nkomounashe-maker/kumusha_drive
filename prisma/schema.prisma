@@ -8,9 +8,9 @@ datasource db {
 }
 
 model Vehicle {
-  id           String    @id @default(cuid())
+  id           String               @id @default(cuid())
   name         String
-  slug         String    @unique
+  slug         String               @unique
   category     String
   transmission String
   fuel         String
@@ -18,24 +18,123 @@ model Vehicle {
   dailyRateUsd Float
   image        String
   description  String
-  available    Boolean   @default(true)
-  featured     Boolean   @default(false)
+  available    Boolean              @default(true)
+  featured     Boolean              @default(false)
+  sortOrder    Int                  @default(0)
+  ownerId      String?
+  owner        Owner?               @relation(fields: [ownerId], references: [id])
+  plateNumber  String               @default("")
+  year         Int?
+  colour       String               @default("")
   bookings     Booking[]
+  application  VehicleApplication?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+}
+
+model Owner {
+  id           String               @id @default(cuid())
+  email        String               @unique
+  passwordHash String
+  name         String
+  phone        String               @default("")
+  city         String               @default("")
+  notes        String               @default("")
+  vehicles     Vehicle[]
+  applications VehicleApplication[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+}
+
+model VehicleApplication {
+  id           String    @id @default(cuid())
+  ownerId      String
+  owner        Owner     @relation(fields: [ownerId], references: [id])
+  name         String
+  category     String
+  transmission String
+  fuel         String
+  seats        Int
+  dailyRateUsd Float
+  image        String
+  description  String
+  plateNumber  String    @default("")
+  year         Int?
+  colour       String    @default("")
+  city         String    @default("")
+  status       String    @default("pending")
+  reviewNotes  String    @default("")
+  vehicleId    String?   @unique
+  vehicle      Vehicle?  @relation(fields: [vehicleId], references: [id])
+  reviewedAt   DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 }
 
 model Location {
-  id   String @id @default(cuid())
-  name String @unique
-  city String
+  id          String @id @default(cuid())
+  name        String @unique
+  city        String
+  description String @default("")
+  sortOrder   Int    @default(0)
+}
+
+model SiteSetting {
+  id           String @id @default("main")
+  name         String
+  tagline      String
+  phone        String
+  phoneAlt     String
+  email        String
+  city         String
+  address      String
+  whatsapp     String
+  facebookUrl  String @default("https://facebook.com")
+  instagramUrl String @default("https://instagram.com")
+  footerBlurb  String
+  homeKicker   String
+  homeHeadline String
+  homeIntro    String
+  whyTitle     String
+  updatedAt    DateTime @updatedAt
+}
+
+model PageContent {
+  slug     String @id
+  title    String
+  subtitle String @default("")
+  body     String @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model ContentItem {
+  id        String @id @default(cuid())
+  kind      String
+  title     String
+  body      String @default("")
+  href      String @default("")
+  sortOrder Int    @default(0)
+}
+
+model Customer {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  phone        String    @default("")
+  bookings     Booking[]
+  tickets      Ticket[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model Booking {
-  id              String   @id @default(cuid())
-  reference       String   @unique
+  id              String    @id @default(cuid())
+  reference       String    @unique
   vehicleId       String
-  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  vehicle         Vehicle   @relation(fields: [vehicleId], references: [id])
+  customerId      String?
+  customer        Customer? @relation(fields: [customerId], references: [id])
   rentalType      String
   pickupLocation  String
   dropoffLocation String
@@ -56,8 +155,31 @@ model Booking {
   paynowStatus    String    @default("")
   handedOverAt    DateTime?
   returnedAt      DateTime?
+  tickets         Ticket[]
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
+}
+
+model Ticket {
+  id         String          @id @default(cuid())
+  customerId String
+  customer   Customer        @relation(fields: [customerId], references: [id])
+  bookingId  String?
+  booking    Booking?        @relation(fields: [bookingId], references: [id])
+  subject    String
+  status     String          @default("open")
+  messages   TicketMessage[]
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id])
+  body      String
+  fromStaff Boolean  @default(false)
+  createdAt DateTime @default(now())
 }
 
 model AdminUser {

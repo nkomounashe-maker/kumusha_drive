@@ -8,25 +8,36 @@
   --color-gold-light: #e8c97a;
   --color-gold-dark: #a6853f;
   --color-ink: #1a1a1a;
-  --color-muted: #5c6570;
+  --color-muted: #4a5560;
   --color-fog: #f4f6f8;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  zoom: 0.9;
-}
-
-html,
-body {
   background: #ffffff;
   color: #1a1a1a;
   font-family: var(--font-sans);
 }
 
-@supports not (zoom: 1) {
-  html {
-    font-size: 90%;
+body {
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+body.kd-scroll-lock {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 
@@ -35,8 +46,28 @@ body {
   color: #0a2239;
 }
 
+input[type="date"],
+input[type="time"],
+select.booking-field,
+input.booking-field,
+textarea.booking-field {
+  color-scheme: light;
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
-  opacity: 0.7;
+  opacity: 0.85;
   cursor: pointer;
+  filter: none;
+}
+
+.booking-field::placeholder {
+  color: #6b7580;
+  font-weight: 500;
+}
+
+.kd-scroll-y {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }

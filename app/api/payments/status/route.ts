@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getCustomerSession } from "@/lib/customer-auth";
+import { emailsMatch } from "@/lib/customers";
 import { isPaidStatus, mockPayments, pollPaynow } from "@/lib/paynow";
 import { prisma } from "@/lib/prisma";
 import { markBookingPaid } from "@/lib/rental";
@@ -19,6 +21,11 @@ export async function GET(req: Request) {
   }
 
   if (mockPayments() && booking.paynowPollUrl === "mock") {
+    const customerId = await getCustomerSession();
+    const customer = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null;
+    if (!customer || !emailsMatch(customer.email, booking.email)) {
+      return NextResponse.json({ status: "pending", paid: false, login: !customerId }, { status: 401 });
+    }
     try {
       await markBookingPaid(booking.id, booking.paymentMethod || "ecocash");
       return NextResponse.json({ status: "paid", paid: true });

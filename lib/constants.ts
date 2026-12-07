@@ -1,12 +1,12 @@
 export const COMPANY = {
   name: "Kumusha Drive",
   tagline: "ARRIVE WITH COMFORT. TRAVEL KUMUSHA IN STYLE.",
-  phone: "+263 78 123 4567",
-  phoneAlt: "+263 77 456 7890",
+  phone: "+263 71 974 8110",
+  phoneAlt: "",
   email: "bookings@kumushadrive.co.zw",
   city: "Harare, Zimbabwe",
   address: "Samora Machel Avenue, Harare, Zimbabwe",
-  whatsapp: "263781234567",
+  whatsapp: "263719748110",
 } as const;
 
 export const ZWL_PER_USD = 34.5;

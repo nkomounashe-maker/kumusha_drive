@@ -45,13 +45,22 @@ export default function AdminLoginPage() {
               name="email"
               type="email"
               required
+              autoComplete="username"
               defaultValue="admin@kumushadrive.co.zw"
+              suppressHydrationWarning
               className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm"
             />
           </label>
           <label className="block text-xs font-bold tracking-widest text-muted">
             PASSWORD
-            <input name="password" type="password" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
+            <input
+              name="password"
+              type="password"
+              required
+              autoComplete="current-password"
+              suppressHydrationWarning
+              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm"
+            />
           </label>
           <button
             type="submit"
@@ -61,6 +70,9 @@ export default function AdminLoginPage() {
             {pending ? "SIGNING IN…" : "SIGN IN"}
           </button>
         </form>
+        <p className="mt-6 text-center text-xs text-muted">
+          Renters use Account login. Owners use the Owner portal. This page is for Kumusha staff only.
+        </p>
       </div>
     </div>
   );

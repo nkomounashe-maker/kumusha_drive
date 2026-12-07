@@ -19,6 +19,9 @@ type Props = {
   };
 };
 
+const field =
+  "booking-field w-full min-w-0 rounded-sm border-2 border-navy/15 bg-white py-3.5 pl-10 pr-3 text-[15px] font-semibold text-navy shadow-sm outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30 sm:text-sm";
+
 function todayIso() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -57,35 +60,47 @@ export function BookingWidget({ locations, defaults }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-sm bg-navy text-white shadow-2xl">
-      <div className="flex flex-wrap border-b border-white/10">
-        {RENTAL_TYPES.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setRentalType(tab.id)}
-            className={`px-5 py-3 text-sm font-semibold tracking-wide ${
-              rentalType === tab.id ? "bg-navy-mid text-gold" : "text-white/80 hover:text-white"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+    <div className="overflow-hidden rounded-sm border border-navy/10 bg-navy text-white shadow-[0_18px_50px_rgba(6,21,37,0.35)]">
+      <div className="flex flex-col gap-1 border-b border-white/10 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.18em] text-gold">STEP 1 · FIND A CAR</p>
+          <h2 className="mt-1 text-lg font-extrabold tracking-wide text-white sm:text-xl">
+            Book your Kumusha hire
+          </h2>
+        </div>
+        <p className="max-w-md text-sm leading-relaxed text-white/85">
+          Choose dates and pick-up point. We will show cars ready for diaspora and corporate travel.
+        </p>
       </div>
 
-      <form onSubmit={onSubmit} className="grid gap-3 p-4 md:grid-cols-5 md:items-end md:p-5">
-        <label className="block text-xs font-semibold tracking-widest text-white/70">
-          PICK-UP LOCATION
-          <span className="relative mt-1 block">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">
-              <PinIcon />
-            </span>
-            <select
-              required
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full rounded-sm bg-white py-3 pl-9 pr-3 text-sm text-navy outline-none"
+      <div className="grid grid-cols-3 border-b border-white/10 bg-navy-deep/40">
+        {RENTAL_TYPES.map((tab) => {
+          const active = rentalType === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setRentalType(tab.id)}
+              className={`px-2 py-3.5 text-[12px] font-bold tracking-wide sm:px-5 sm:text-sm ${
+                active
+                  ? "bg-navy-mid text-gold shadow-[inset_0_-3px_0_0_#c5a059]"
+                  : "text-white/75 hover:bg-white/5 hover:text-white"
+              }`}
             >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <form onSubmit={onSubmit} className="grid gap-4 p-4 sm:grid-cols-2 md:grid-cols-5 md:items-end md:gap-3 md:p-5">
+        <label className="block min-w-0 text-[11px] font-bold tracking-[0.14em] text-white sm:col-span-2 md:col-span-1">
+          PICK-UP LOCATION
+          <span className="relative mt-2 block">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy">
+              <PinIcon className="h-[18px] w-[18px]" />
+            </span>
+            <select required value={location} onChange={(e) => setLocation(e.target.value)} className={field}>
               {locations.map((loc) => (
                 <option key={loc.id} value={loc.name}>
                   {loc.name}
@@ -95,11 +110,11 @@ export function BookingWidget({ locations, defaults }: Props) {
           </span>
         </label>
 
-        <label className="block text-xs font-semibold tracking-widest text-white/70">
+        <label className="block min-w-0 text-[11px] font-bold tracking-[0.14em] text-white">
           PICK-UP DATE
-          <span className="relative mt-1 block">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">
-              <CalendarIcon />
+          <span className="relative mt-2 block">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy">
+              <CalendarIcon className="h-[18px] w-[18px]" />
             </span>
             <input
               type="date"
@@ -110,32 +125,32 @@ export function BookingWidget({ locations, defaults }: Props) {
                 setPickupDate(e.target.value);
                 if (e.target.value > dropoffDate) setDropoffDate(e.target.value);
               }}
-              className="w-full rounded-sm bg-white py-3 pl-9 pr-3 text-sm text-navy outline-none"
+              className={field}
             />
           </span>
         </label>
 
-        <label className="block text-xs font-semibold tracking-widest text-white/70">
+        <label className="block min-w-0 text-[11px] font-bold tracking-[0.14em] text-white">
           PICK-UP TIME
-          <span className="relative mt-1 block">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">
-              <ClockIcon />
+          <span className="relative mt-2 block">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy">
+              <ClockIcon className="h-[18px] w-[18px]" />
             </span>
             <input
               type="time"
               required
               value={pickupTime}
               onChange={(e) => setPickupTime(e.target.value)}
-              className="w-full rounded-sm bg-white py-3 pl-9 pr-3 text-sm text-navy outline-none"
+              className={field}
             />
           </span>
         </label>
 
-        <label className="block text-xs font-semibold tracking-widest text-white/70">
+        <label className="block min-w-0 text-[11px] font-bold tracking-[0.14em] text-white">
           DROP-OFF DATE
-          <span className="relative mt-1 block">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy/50">
-              <CalendarIcon />
+          <span className="relative mt-2 block">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-navy">
+              <CalendarIcon className="h-[18px] w-[18px]" />
             </span>
             <input
               type="date"
@@ -143,20 +158,20 @@ export function BookingWidget({ locations, defaults }: Props) {
               min={minDropoff}
               value={dropoffDate}
               onChange={(e) => setDropoffDate(e.target.value)}
-              className="w-full rounded-sm bg-white py-3 pl-9 pr-3 text-sm text-navy outline-none"
+              className={field}
             />
           </span>
         </label>
 
         <button
           type="submit"
-          className="w-full whitespace-nowrap rounded-sm bg-gold px-3 py-3.5 text-sm font-extrabold tracking-[0.08em] text-navy hover:bg-gold-light"
+          className="w-full rounded-sm bg-gold px-3 py-4 text-sm font-extrabold tracking-[0.1em] text-navy shadow-sm hover:bg-gold-light sm:col-span-2 md:col-span-1 md:py-3.5"
         >
           CHECK AVAILABILITY
         </button>
       </form>
-      <div className="border-t border-white/10 px-4 py-3 md:px-5">
-        <RuralRouteNote className="text-xs leading-relaxed text-white/70 [&_a]:text-gold [&_a]:hover:text-gold-light" />
+      <div className="border-t border-white/10 bg-navy-deep/50 px-4 py-3.5 md:px-5">
+        <RuralRouteNote className="text-sm leading-relaxed text-white/80 [&_a]:font-semibold [&_a]:text-gold [&_a]:hover:text-gold-light" />
       </div>
     </div>
   );

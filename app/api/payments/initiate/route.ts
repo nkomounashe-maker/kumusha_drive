@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getCustomerSession } from "@/lib/customer-auth";
+import { emailsMatch } from "@/lib/customers";
 import {
   initiateCardPayment,
   initiateEcoCashPayment,
@@ -8,6 +10,24 @@ import {
 } from "@/lib/paynow";
 import { prisma } from "@/lib/prisma";
 import { findBlockingOverlap } from "@/lib/rental";
+
+async function requirePayer(booking: { id: string; email: string }) {
+  const customerId = await getCustomerSession();
+  if (!customerId) {
+    return { error: NextResponse.json({ error: "Log in with your account before paying.", login: true }, { status: 401 }) };
+  }
+  const customer = await prisma.customer.findUnique({ where: { id: customerId } });
+  if (!customer || !emailsMatch(customer.email, booking.email)) {
+    return {
+      error: NextResponse.json(
+        { error: "Pay from the account registered with this booking email. That is how we track the hire and any disputes." },
+        { status: 403 },
+      ),
+    };
+  }
+  await prisma.booking.update({ where: { id: booking.id }, data: { customerId: customer.id } });
+  return { customer };
+}
 
 export async function POST(req: Request) {
   try {
@@ -44,6 +64,9 @@ export async function POST(req: Request) {
         { status: 409 },
       );
     }
+
+    const payer = await requirePayer(booking);
+    if ("error" in payer && payer.error) return payer.error;
 
     if (mockPayments()) {
       if (method === "card") {

@@ -85,6 +85,10 @@ export function PayBooking({
       return;
     }
     if (!res.ok) {
+      if (data.login) {
+        window.location.href = `/account/login?next=${encodeURIComponent(`/book/confirmation?ref=${reference}`)}`;
+        return;
+      }
       setError(data.error || "Could not start payment.");
       return;
     }

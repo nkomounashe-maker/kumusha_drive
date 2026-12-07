@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { BookingWidget } from "@/components/BookingWidget";
 import { HeroCarousel } from "@/components/HeroCarousel";
-import { CheckIcon, HeadsetIcon, LockIcon, PinIcon, ShieldIcon, TagIcon } from "@/components/Icons";
+import {
+  CheckIcon,
+  CurrencyIcon,
+  HeadsetIcon,
+  LockIcon,
+  PlaneIcon,
+  ShieldIcon,
+} from "@/components/Icons";
 import { VehicleCard } from "@/components/VehicleCard";
 import { formatUsd } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
-
-const HERO_SLUGS = [
-  "toyota-fortuner",
-  "toyota-rav4",
-  "toyota-corolla",
-  "toyota-land-cruiser-prado",
-];
-const FEATURED_SLUGS = HERO_SLUGS;
+import { getSite } from "@/lib/site";
 
 const FALLS =
   "https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=900&q=80";
@@ -21,24 +21,32 @@ const RUINS =
 const ELEPHANTS =
   "https://images.unsplash.com/photo-1547970810-dc1eac37d174?auto=format&fit=crop&w=800&q=80";
 
+const HIGHLIGHT_ICONS = [
+  <PlaneIcon key="plane" className="h-7 w-7 text-navy" />,
+  <ShieldIcon key="shield" className="h-7 w-7 text-navy" />,
+  <CurrencyIcon key="currency" className="h-7 w-7 text-navy" />,
+  <HeadsetIcon key="headset" className="h-7 w-7 text-navy" />,
+];
+
 export default async function HomePage() {
-  const [locations, popular, heroVehicles] = await Promise.all([
-    prisma.location.findMany({ orderBy: { name: "asc" } }),
-    prisma.vehicle.findMany({ where: { slug: { in: FEATURED_SLUGS }, available: true } }),
-    prisma.vehicle.findMany({ where: { slug: { in: HERO_SLUGS }, available: true } }),
+  const [site, locations, featured] = await Promise.all([
+    getSite(),
+    prisma.location.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    prisma.vehicle.findMany({
+      where: { available: true, featured: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      take: 8,
+    }),
   ]);
 
-  const heroSlides = HERO_SLUGS.map((slug) => heroVehicles.find((vehicle) => vehicle.slug === slug)).filter(
-    (vehicle): vehicle is NonNullable<typeof vehicle> => Boolean(vehicle),
-  );
-  const featured = FEATURED_SLUGS.map((slug) => popular.find((vehicle) => vehicle.slug === slug)).filter(
-    (vehicle): vehicle is NonNullable<typeof vehicle> => Boolean(vehicle),
-  );
+  const hero = featured.length
+    ? featured
+    : await prisma.vehicle.findMany({ where: { available: true }, orderBy: { name: "asc" }, take: 4 });
 
   return (
     <>
       <HeroCarousel
-        slides={heroSlides.map((vehicle) => ({
+        slides={hero.map((vehicle) => ({
           name: vehicle.name,
           slug: vehicle.slug,
           image: vehicle.image,
@@ -48,40 +56,19 @@ export default async function HomePage() {
         }))}
       />
 
-      <div id="booking" className="relative z-10 mx-auto -mt-24 max-w-7xl px-4 sm:px-6">
+      <div id="booking" className="relative z-10 mx-auto max-w-7xl px-4 pt-4 sm:-mt-16 sm:px-6 sm:pt-0 lg:-mt-24">
         <BookingWidget locations={locations} />
       </div>
 
       <section className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
-        {[
-          {
-            icon: <PinIcon className="h-7 w-7 text-navy" />,
-            title: "Airport Meet & Greet",
-            text: "Handover right outside arrivals. Flight delayed? We monitor your flight so the car is ready when you step out.",
-          },
-          {
-            icon: <ShieldIcon className="h-7 w-7 text-navy" />,
-            title: "Urban & Highway Comfort",
-            text: "Smooth, air-conditioned, low-mileage SUVs and sedans for Harare, Bulawayo, and family highway trips.",
-          },
-          {
-            icon: <TagIcon className="h-7 w-7 text-navy" />,
-            title: "Multi-Currency Payment",
-            text: "Book in USD and pay by card in GBP, USD, ZAR, or AUD. No hidden fees at checkout.",
-          },
-          {
-            icon: <HeadsetIcon className="h-7 w-7 text-navy" />,
-            title: "24/7 Roadside Cover",
-            text: "Fully insured vehicles with round-the-clock support on major routes so family trips stay stress-free.",
-          },
-        ].map((item) => (
-          <div key={item.title} className="flex gap-4">
+        {site.highlights.map((item, index) => (
+          <div key={item.id} className="flex gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#dce8f4]">
-              {item.icon}
+              {HIGHLIGHT_ICONS[index % HIGHLIGHT_ICONS.length]}
             </div>
             <div>
               <h2 className="font-bold text-navy">{item.title}</h2>
-              <p className="mt-1 text-sm text-muted">{item.text}</p>
+              <p className="mt-1 text-sm text-muted">{item.body}</p>
             </div>
           </div>
         ))}
@@ -89,14 +76,14 @@ export default async function HomePage() {
 
       <section className="bg-fog py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-8 flex items-end justify-between gap-4">
-            <h2 className="text-2xl font-extrabold tracking-[0.08em] text-navy sm:text-3xl">MID-SUVS &amp; EXECUTIVE SEDANS</h2>
-            <Link href="/vehicles" className="text-sm font-bold tracking-widest text-navy hover:text-gold-dark">
+          <div className="mb-8 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+            <h2 className="text-xl font-extrabold tracking-[0.06em] text-navy sm:text-3xl sm:tracking-[0.08em]">{site.company.homeKicker}</h2>
+            <Link href="/vehicles" className="shrink-0 text-xs font-bold tracking-widest text-navy hover:text-gold-dark sm:text-sm">
               VIEW ALL VEHICLES →
             </Link>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((vehicle) => (
+            {hero.slice(0, 4).map((vehicle) => (
               <VehicleCard key={vehicle.id} vehicle={vehicle} />
             ))}
           </div>
@@ -104,12 +91,9 @@ export default async function HomePage() {
       </section>
 
       <section className="mx-auto grid max-w-7xl gap-0 px-4 py-16 sm:px-6 lg:grid-cols-2">
-        <div className="border border-black/8 bg-white p-8 lg:p-10">
-          <h2 className="text-2xl font-extrabold tracking-[0.08em] text-navy">COME HOME. DRIVE ON YOUR TERMS.</h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-            Built for Zimbabweans in the diaspora and corporate travellers. Touch down, collect a sleek mid-SUV or
-            premium sedan, and take the highway to family — or the boardroom — without the usual hire-car hassle.
-          </p>
+        <div className="border border-black/8 bg-white p-5 sm:p-8 lg:p-10">
+          <h2 className="text-xl font-extrabold tracking-[0.06em] text-navy sm:text-2xl sm:tracking-[0.08em]">{site.company.homeHeadline}</h2>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">{site.company.homeIntro}</p>
           <Link
             href="/about"
             className="mt-6 inline-block rounded-sm bg-navy px-6 py-3 text-xs font-bold tracking-[0.14em] text-white hover:bg-navy-mid"
@@ -125,30 +109,22 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="relative overflow-hidden border border-black/8 border-l-0 bg-fog p-8 lg:p-10">
+        <div className="relative overflow-hidden border border-black/8 bg-fog p-5 sm:p-8 lg:border-l-0 lg:p-10">
           <svg
             viewBox="0 0 200 240"
             className="pointer-events-none absolute -right-6 top-8 h-[85%] w-auto text-navy/10"
             aria-hidden="true"
           >
-            <path
-              d="M40 18h78l42 38v82l-48 48H46L22 148V52Z"
-              fill="currentColor"
-            />
+            <path d="M40 18h78l42 38v82l-48 48H46L22 148V52Z" fill="currentColor" />
           </svg>
-          <h2 className="relative text-2xl font-extrabold tracking-[0.08em] text-navy">WHY CHOOSE KUMUSHA DRIVE?</h2>
+          <h2 className="relative text-xl font-extrabold tracking-[0.06em] text-navy sm:text-2xl sm:tracking-[0.08em]">{site.company.whyTitle}</h2>
           <ul className="relative mt-8 space-y-4 text-sm text-navy">
-            {[
-              "Airport handover at RG Mugabe and Joshua Mqabuko Nkomo International",
-              "Sleek mid-SUVs and executive sedans, with a growing 4×4 range",
-              "Book online in under two minutes — daily, monthly, or long term",
-              "Card payments in GBP, USD, ZAR, or AUD, plus 24/7 roadside support",
-            ].map((item) => (
-              <li key={item} className="flex items-start gap-3">
+            {site.why.map((item) => (
+              <li key={item.id} className="flex items-start gap-3">
                 <span className="text-navy">
                   <CheckIcon />
                 </span>
-                <span>{item}</span>
+                <span>{item.body || item.title}</span>
               </li>
             ))}
           </ul>

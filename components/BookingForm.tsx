@@ -1,11 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { RENTAL_TYPES } from "@/lib/constants";
 import { calculateTotal, daysBetween, formatUsd } from "@/lib/pricing";
 import { RuralRouteNote } from "@/components/RuralRouteNote";
+import { CalendarIcon, ClockIcon, PinIcon, UserIcon } from "@/components/Icons";
+
+const field =
+  "booking-field mt-2 w-full min-w-0 rounded-sm border-2 border-navy/20 bg-white px-3.5 py-3.5 text-[15px] font-semibold text-navy shadow-sm outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/25 sm:text-sm";
+
+const labelClass = "block text-[11px] font-bold tracking-[0.14em] text-navy";
 
 type Vehicle = {
   id: string;
@@ -89,169 +94,204 @@ export function BookingForm({
 
   return (
     <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
-        {error ? <p className="rounded-sm bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-xs font-bold tracking-widest text-muted">
-            VEHICLE
-            <select
-              value={vehicleSlug}
-              onChange={(e) => setVehicleSlug(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            >
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.slug}>
-                  {v.name} — {formatUsd(v.dailyRateUsd)}/day
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            RENTAL TYPE
-            <select
-              value={rentalType}
-              onChange={(e) => setRentalType(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            >
-              {RENTAL_TYPES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            PICK-UP LOCATION
-            <select
-              value={pickupLocation}
-              onChange={(e) => setPickupLocation(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            >
-              {locations.map((l) => (
-                <option key={l.id} value={l.name}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            DROP-OFF LOCATION
-            <select
-              value={dropoffLocation}
-              onChange={(e) => setDropoffLocation(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            >
-              {locations.map((l) => (
-                <option key={l.id} value={l.name}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            PICK-UP DATE
-            <input
-              type="date"
-              required
-              value={pickupDate}
-              onChange={(e) => setPickupDate(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            PICK-UP TIME
-            <input
-              type="time"
-              required
-              value={pickupTime}
-              onChange={(e) => setPickupTime(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted sm:col-span-2">
-            DROP-OFF DATE
-            <input
-              type="date"
-              required
-              min={pickupDate}
-              value={dropoffDate}
-              onChange={(e) => setDropoffDate(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm text-navy"
-            />
-          </label>
-        </div>
+      <div className="min-w-0 space-y-8 lg:col-span-2">
+        {error ? <p className="rounded-sm bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-xs font-bold tracking-widest text-muted">
-            FULL NAME
-            <input name="customerName" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            EMAIL
-            <input name="email" type="email" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            PHONE
-            <input name="phone" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted">
-            DRIVER&apos;S LICENCE NUMBER
-            <input name="licenceNumber" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-          </label>
-          <label className="text-xs font-bold tracking-widest text-muted sm:col-span-2">
-            NOTES
-            <textarea name="notes" rows={4} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-          </label>
-        </div>
-      </div>
-
-      <aside className="order-first h-fit overflow-hidden rounded-sm bg-navy text-white lg:sticky lg:top-24 lg:order-none">
-        {selected?.image ? (
-          <div className="relative h-52 bg-[#e8eef4] sm:h-60">
-            <div className="absolute inset-4">
-              <Image
-                src={selected.image}
-                alt={selected.name}
-                fill
-                className="object-contain"
-                sizes="(min-width: 1024px) 28vw, 100vw"
-              />
+        <section className="rounded-sm border border-navy/10 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-5 flex items-start gap-3 border-b border-navy/10 pb-4">
+            <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-sm bg-fog text-navy">
+              <PinIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold tracking-wide text-navy">Trip details</h2>
+              <p className="mt-1 text-sm text-navy/70">Vehicle, hire type, and where you want to collect.</p>
             </div>
           </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={`${labelClass} sm:col-span-2`}>
+              VEHICLE
+              <select
+                value={vehicleSlug}
+                onChange={(e) => setVehicleSlug(e.target.value)}
+                className={field}
+                name="vehicleSlug"
+              >
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.slug}>
+                    {v.name} — {formatUsd(v.dailyRateUsd)}/day
+                  </option>
+                ))}
+              </select>
+            </label>
+            {selected?.image ? (
+              <div className="sm:col-span-2 lg:hidden">
+                <div className="flex h-48 items-center justify-center overflow-hidden rounded-sm bg-[#e8eef4] p-3">
+                  <img
+                    key={selected.image}
+                    src={selected.image}
+                    alt={selected.name}
+                    className="max-h-full max-w-full object-contain"
+                  />
+                </div>
+                <p className="mt-2 text-sm font-semibold text-navy">{selected.name}</p>
+              </div>
+            ) : null}
+            <label className={labelClass}>
+              RENTAL TYPE
+              <select value={rentalType} onChange={(e) => setRentalType(e.target.value)} className={field}>
+                {RENTAL_TYPES.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelClass}>
+              PICK-UP LOCATION
+              <select value={pickupLocation} onChange={(e) => setPickupLocation(e.target.value)} className={field}>
+                {locations.map((l) => (
+                  <option key={l.id} value={l.name}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelClass}>
+              DROP-OFF LOCATION
+              <select value={dropoffLocation} onChange={(e) => setDropoffLocation(e.target.value)} className={field}>
+                {locations.map((l) => (
+                  <option key={l.id} value={l.name}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={labelClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarIcon className="h-3.5 w-3.5 text-gold-dark" />
+                PICK-UP DATE
+              </span>
+              <input
+                type="date"
+                required
+                value={pickupDate}
+                onChange={(e) => setPickupDate(e.target.value)}
+                className={field}
+              />
+            </label>
+            <label className={labelClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon className="h-3.5 w-3.5 text-gold-dark" />
+                PICK-UP TIME
+              </span>
+              <input
+                type="time"
+                required
+                value={pickupTime}
+                onChange={(e) => setPickupTime(e.target.value)}
+                className={field}
+              />
+            </label>
+            <label className={`${labelClass} sm:col-span-2`}>
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarIcon className="h-3.5 w-3.5 text-gold-dark" />
+                DROP-OFF DATE
+              </span>
+              <input
+                type="date"
+                required
+                min={pickupDate}
+                value={dropoffDate}
+                onChange={(e) => setDropoffDate(e.target.value)}
+                className={field}
+              />
+            </label>
+          </div>
+        </section>
+
+        <section className="rounded-sm border border-navy/10 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-5 flex items-start gap-3 border-b border-navy/10 pb-4">
+            <span className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-sm bg-fog text-navy">
+              <UserIcon className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold tracking-wide text-navy">Driver details</h2>
+              <p className="mt-1 text-sm text-navy/70">
+                Use the email you will log in with to pay and open support tickets.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className={labelClass}>
+              FULL NAME
+              <input name="customerName" required className={field} />
+            </label>
+            <label className={labelClass}>
+              EMAIL
+              <input name="email" type="email" required className={field} />
+              <span className="mt-1.5 block text-xs font-medium tracking-normal text-navy/65">
+                Payment and support are tied to this email.
+              </span>
+            </label>
+            <label className={labelClass}>
+              PHONE
+              <input name="phone" required className={field} placeholder="+263 …" />
+            </label>
+            <label className={labelClass}>
+              DRIVER&apos;S LICENCE NUMBER
+              <input name="licenceNumber" required className={field} />
+            </label>
+            <label className={`${labelClass} sm:col-span-2`}>
+              NOTES
+              <textarea name="notes" rows={4} className={field} placeholder="Flight number, delayed arrival, special requests…" />
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <aside className="h-fit min-w-0 overflow-hidden rounded-sm border border-navy/10 bg-navy text-white shadow-lg lg:sticky lg:top-28">
+        {selected?.image ? (
+          <div className="flex h-48 items-center justify-center bg-[#e8eef4] p-4 sm:h-56">
+            <img
+              key={selected.image}
+              src={selected.image}
+              alt={selected.name}
+              className="max-h-full max-w-full object-contain"
+            />
+          </div>
         ) : null}
-        <div className="p-6">
-        <h2 className="text-sm font-bold tracking-[0.16em] text-gold">BOOKING SUMMARY</h2>
-        <p className="mt-4 text-lg font-bold">{selected?.name}</p>
-        <dl className="mt-4 space-y-2 text-sm text-white/80">
-          <div className="flex justify-between gap-4">
-            <dt>Days</dt>
-            <dd>{days}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt>Type</dt>
-            <dd className="capitalize">{rentalType}</dd>
-          </div>
-          <div className="flex justify-between gap-4">
-            <dt>Daily rate</dt>
-            <dd>{selected ? formatUsd(selected.dailyRateUsd) : "—"}</dd>
-          </div>
-          <div className="flex justify-between gap-4 border-t border-white/15 pt-3 font-bold text-white">
-            <dt>Estimated total</dt>
-            <dd>{formatUsd(total)}</dd>
-          </div>
-        </dl>
-        <p className="mt-4 text-xs text-white/60">
-          Rates in USD. Pay the full amount by EcoCash or card to guarantee the car. An unpaid reservation can be taken
-          by the first customer who pays.
-        </p>
-        <button
-          type="submit"
-          disabled={pending || !selected}
-          className="mt-6 w-full rounded-sm bg-gold py-3 text-sm font-extrabold tracking-[0.12em] text-navy hover:bg-gold-light disabled:opacity-60"
-        >
-          {pending ? "SUBMITTING…" : "RESERVE YOUR CAR"}
-        </button>
-        <RuralRouteNote className="mt-4 text-xs leading-relaxed text-white/65 [&_a]:text-gold [&_a]:hover:text-gold-light" />
+        <div className="p-5 sm:p-6">
+          <p className="text-[11px] font-bold tracking-[0.18em] text-gold">BOOKING SUMMARY</p>
+          <h2 className="mt-2 text-xl font-extrabold text-white">{selected?.name}</h2>
+          <dl className="mt-5 space-y-3 text-sm text-white/90">
+            <div className="flex justify-between gap-4">
+              <dt>Days</dt>
+              <dd className="font-semibold text-white">{days}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Type</dt>
+              <dd className="font-semibold capitalize text-white">{rentalType}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Daily rate</dt>
+              <dd className="font-semibold text-white">{selected ? formatUsd(selected.dailyRateUsd) : "—"}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t border-white/20 pt-4 text-base font-extrabold text-white">
+              <dt>Estimated total</dt>
+              <dd className="text-gold-light">{formatUsd(total)}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-sm leading-relaxed text-white/75">
+            Rates in USD. Reserve now, then log in with the same email to pay. The first paying customer locks the car.
+          </p>
+          <button
+            type="submit"
+            disabled={pending || !selected}
+            className="mt-6 w-full rounded-sm bg-gold py-3.5 text-sm font-extrabold tracking-[0.12em] text-navy hover:bg-gold-light disabled:opacity-60"
+          >
+            {pending ? "SUBMITTING…" : "RESERVE YOUR CAR"}
+          </button>
+          <RuralRouteNote className="mt-4 text-sm leading-relaxed text-white/75 [&_a]:font-semibold [&_a]:text-gold [&_a]:hover:text-gold-light" />
         </div>
       </aside>
     </form>

@@ -1,37 +1,34 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { getAdminSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
-  const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
+  const sessionId = await getAdminSession();
+  if (!sessionId) redirect("/admin/login");
+
+  const [admin, unpaid, paid, onHire, supportOpen, registrations] = await Promise.all([
+    prisma.adminUser.findUnique({
+      where: { id: sessionId },
+      select: { name: true, email: true },
+    }),
+    prisma.booking.count({ where: { status: "pending" } }),
+    prisma.booking.count({ where: { status: "paid" } }),
+    prisma.booking.count({ where: { status: "on_hire" } }),
+    prisma.ticket.count({ where: { status: "open" } }),
+    prisma.vehicleApplication.count({ where: { status: "pending" } }),
+  ]);
+
+  if (!admin) redirect("/admin/login");
 
   return (
-    <div className="min-h-screen bg-fog">
-      <header className="bg-navy text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <p className="font-bold tracking-widest">KUMUSHA ADMIN</p>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/admin" className="hover:text-gold">
-              Bookings
-            </Link>
-            <Link href="/admin/vehicles" className="hover:text-gold">
-              Vehicles
-            </Link>
-            <Link href="/" className="hover:text-gold">
-              View site
-            </Link>
-            <form action="/api/admin/logout" method="post">
-              <button className="text-gold hover:underline" type="submit">
-                Logout
-              </button>
-            </form>
-          </nav>
-        </div>
-      </header>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</div>
-    </div>
+    <AdminShell
+      session={{ role: "admin", name: admin.name, email: admin.email }}
+      counts={{ unpaid, paid, onHire, supportOpen, registrations }}
+    >
+      {children}
+    </AdminShell>
   );
 }

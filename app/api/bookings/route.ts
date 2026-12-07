@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { calculateTotal, daysBetween, generateReference } from "@/lib/pricing";
+import { getCustomerSession, normalizeEmail } from "@/lib/customer-auth";
+import { emailsMatch } from "@/lib/customers";
 import { prisma } from "@/lib/prisma";
 import { findBlockingOverlap } from "@/lib/rental";
 
@@ -62,10 +64,16 @@ export async function POST(req: Request) {
     const days = daysBetween(pickup, dropoff);
     const totalUsd = calculateTotal(vehicle.dailyRateUsd, days, rentalType);
 
+    const emailNorm = normalizeEmail(String(email || ""));
+    const customerId = await getCustomerSession();
+    const customer = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null;
+    const linkedId = customer && emailsMatch(customer.email, emailNorm) ? customer.id : undefined;
+
     const booking = await prisma.booking.create({
       data: {
         reference: generateReference(),
         vehicleId: vehicle.id,
+        customerId: linkedId,
         rentalType,
         pickupLocation,
         dropoffLocation,
@@ -73,7 +81,7 @@ export async function POST(req: Request) {
         pickupTime,
         dropoffDate: dropoff,
         customerName,
-        email,
+        email: emailNorm,
         phone,
         licenceNumber,
         notes: notes || "",

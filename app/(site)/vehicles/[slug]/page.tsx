@@ -50,9 +50,9 @@ export default async function VehicleDetailPage({
     <>
       <PageHero title={vehicle.name.toUpperCase()} subtitle={CATEGORY_LABELS[vehicle.category]} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
-        <div className="relative h-[420px] overflow-hidden rounded-sm bg-[#eef1f4]">
-          <div className="absolute inset-8">
-            <Image src={vehicle.image} alt={vehicle.name} fill className="object-contain" sizes="50vw" />
+        <div className="relative h-56 overflow-hidden rounded-sm bg-[#eef1f4] sm:h-[360px] lg:h-[420px]">
+          <div className="absolute inset-4 sm:inset-8">
+            <Image src={vehicle.image} alt={vehicle.name} fill className="object-contain" sizes="(min-width: 1024px) 50vw, 100vw" />
           </div>
         </div>
         <div>

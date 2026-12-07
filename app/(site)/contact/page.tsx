@@ -1,62 +1,33 @@
-"use client";
-
-import { FormEvent, useState } from "react";
+import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
-import { COMPANY } from "@/lib/constants";
+import { getPage, getSite } from "@/lib/site";
 
-export default function ContactPage() {
-  const [sent, setSent] = useState(false);
-
-  function onSubmit(e: FormEvent) {
-    e.preventDefault();
-    setSent(true);
-  }
+export default async function ContactPage() {
+  const [page, site] = await Promise.all([getPage("contact"), getSite()]);
+  const { company } = site;
 
   return (
     <>
-      <PageHero
-        title="CONTACT US"
-        subtitle="Call or WhatsApp about airport handover, corporate hire, or whether a route suits our fleet."
-      />
+      <PageHero title={page?.title || "CONTACT US"} subtitle={page?.subtitle} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2">
         <div className="text-sm text-muted">
           <p>
-            <strong className="text-navy">Phone:</strong> {COMPANY.phone}
+            <strong className="text-navy">Phone:</strong> {company.phone}
           </p>
           <p className="mt-2">
             <strong className="text-navy">WhatsApp:</strong>{" "}
-            <a className="text-navy underline" href={`https://wa.me/${COMPANY.whatsapp}`}>
-              {COMPANY.phone}
+            <a className="text-navy underline" href={`https://wa.me/${company.whatsapp}`}>
+              {company.phone}
             </a>
           </p>
           <p className="mt-2">
-            <strong className="text-navy">Email:</strong> {COMPANY.email}
+            <strong className="text-navy">Email:</strong> {company.email}
           </p>
           <p className="mt-2">
-            <strong className="text-navy">Address:</strong> {COMPANY.address}
+            <strong className="text-navy">Address:</strong> {company.address}
           </p>
         </div>
-        {sent ? (
-          <p className="rounded-sm bg-fog p-6 text-navy">Thank you. We have received your message and will reply shortly.</p>
-        ) : (
-          <form onSubmit={onSubmit} className="space-y-4">
-            <label className="block text-xs font-bold tracking-widest text-muted">
-              NAME
-              <input required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-            </label>
-            <label className="block text-xs font-bold tracking-widest text-muted">
-              EMAIL
-              <input type="email" required className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-            </label>
-            <label className="block text-xs font-bold tracking-widest text-muted">
-              MESSAGE
-              <textarea required rows={5} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-3 text-sm" />
-            </label>
-            <button type="submit" className="rounded-sm bg-navy px-6 py-3 text-xs font-bold tracking-[0.14em] text-white">
-              SEND MESSAGE
-            </button>
-          </form>
-        )}
+        <ContactForm />
       </div>
     </>
   );
