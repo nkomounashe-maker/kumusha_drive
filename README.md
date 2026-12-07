@@ -46,7 +46,7 @@ Copy `.env.example` to `.env` and fill in:
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Prisma SQLite path |
+| `DATABASE_URL` | Postgres connection string (Render external URL + `?sslmode=require`) |
 | `ADMIN_SECRET` | JWT secret for staff / customer / owner sessions |
 | `APP_URL` | Public site URL (Paynow return / result URLs) |
 | `PAYNOW_INTEGRATION_ID` | Paynow integration ID |
